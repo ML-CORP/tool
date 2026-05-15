@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scorecard Recrutement — La Clef</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black:        #0a0a0a;
+    --black-card:   #161616;
+    --black-border: #232323;
+    --white:        #ffffff;
+    --gray:         #aaaaaa;
+    --gray-dot:     #999999;
+    --gray-muted:   #505050;
+    --text:         #e0e0e0;
+    --text-muted:   #686868;
+    --lime:         #c8f53b;
+    --lime-dark:    #a3d020;
+    --red:          #e05555;
+  }
+
+  html, body {
+    background: #111;
+    font-family: 'Raleway', sans-serif;
+  }
+
+  /* ── SCREEN WRAPPER ── */
+  .screen-wrap {
+    max-width: 860px;
+    margin: 2rem auto;
+    padding: 0 1rem 4rem;
+  }
+
+  .screen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 0 1rem;
+    border-bottom: 1px solid #232323;
+    margin-bottom: 2rem;
+  }
+  .screen-title { font-family: 'Playfair Display', serif; font-size: 22px; color: #fff; font-weight: 400; }
+  .screen-title em { font-style: italic; color: var(--lime); }
+  .print-btn {
+    padding: 9px 22px;
+    background: var(--lime);
+    color: var(--black);
+    border: none;
+    font-family: 'Raleway', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .print-btn:hover { background: var(--lime-dark); }
+
+  /* ── PAGE A4 ── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    background: var(--black);
+    margin: 0 auto;
+    padding: 11mm 12mm 16mm;
+    color: var(--text);
+    position: relative;
+    font-size: 8pt;
+  }
+
+  /* HEADER PAGE */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6mm;
+    padding-bottom: 4mm;
+    border-bottom: 0.3mm solid var(--black-border);
+  }
+  .page-header-left {}
+  .page-eyebrow {
+    font-size: 6pt;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 1mm;
+  }
+  .page-title-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 18pt;
+    color: var(--white);
+    font-weight: 400;
+    line-height: 1;
+  }
+  .page-title-main em { font-style: italic; color: var(--lime); }
+
+  .logo-svg-header { height: 11mm; width: auto; }
+
+  /* CANDIDAT BLOCK */
+  .candidat-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 3mm;
+    margin-bottom: 5mm;
+    padding: 3.5mm;
+    border: 0.3mm solid var(--black-border);
+    background: var(--black-card);
+  }
+  .candidat-field {}
+  .field-label {
+    font-size: 6pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1.5mm;
+    font-weight: 500;
+  }
+  .field-input {
+    height: 5mm;
+    border-bottom: 0.3mm solid var(--gray-muted);
+    width: 100%;
+  }
+
+  /* SECTION LABEL */
+  .sec-label {
+    font-size: 6pt;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--lime);
+    font-weight: 600;
+    margin-bottom: 2.5mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 0.3mm solid var(--black-border);
+  }
+
+  /* CRITERES TABLE */
+  .criteres-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 4mm;
+  }
+  .criteres-table th {
+    font-size: 5.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 2mm 2.5mm;
+    text-align: left;
+    border-bottom: 0.3mm solid var(--black-border);
+  }
+  .criteres-table th.center { text-align: center; }
+  .criteres-table td {
+    padding: 2.5mm 2.5mm;
+    border-bottom: 0.3mm solid #1a1a1a;
+    vertical-align: middle;
+  }
+  .criteres-table tr:last-child td { border-bottom: none; }
+  .criteres-table tr:nth-child(even) td { background: #0d0d0d; }
+
+  .crit-name {
+    font-size: 7.5pt;
+    color: var(--text);
+    font-weight: 400;
+    line-height: 1.3;
+  }
+  .crit-desc {
+    font-size: 6pt;
+    color: var(--text-muted);
+    margin-top: 0.5mm;
+    font-style: italic;
+    font-weight: 300;
+  }
+  .crit-question {
+    display: block;
+    margin-top: 1.5mm;
+    padding: 1mm 2.5mm;
+    background: rgba(200, 245, 59, 0.07);
+    border-left: 1.5px solid var(--lime);
+    font-size: 6.5pt;
+    color: var(--lime);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .crit-poids {
+    text-align: center;
+    font-size: 7pt;
+    color: var(--lime);
+    font-weight: 600;
+  }
+  .score-cells { display: flex; gap: 1.5mm; justify-content: center; }
+  .score-cell {
+    width: 7mm;
+    height: 7mm;
+    border: 0.3mm solid var(--black-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6.5pt;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.1s;
+    user-select: none;
+  }
+  .score-cell:hover { border-color: var(--lime); color: var(--lime); }
+  .score-cell.active { background: var(--lime); border-color: var(--lime); color: var(--black); font-weight: 700; }
+  .score-total-cell {
+    text-align: center;
+    font-size: 7.5pt;
+    color: var(--gray);
+    font-weight: 500;
+  }
+  .score-total-val { font-family: 'Playfair Display', serif; font-size: 10pt; color: var(--white); }
+
+  /* DEUX COLONNES */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 4mm; }
+  .signal-block { border: 0.3mm solid var(--black-border); padding: 3mm; }
+  .signal-title {
+    font-size: 6pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 2.5mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 0.3mm solid var(--black-border);
+  }
+  .signal-pos { color: var(--lime); }
+  .signal-neg { color: var(--red); }
+  .signal-checks { display: flex; flex-direction: column; gap: 1.5mm; }
+  .signal-check {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    font-size: 6.5pt;
+    color: var(--gray);
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-box {
+    width: 4mm;
+    height: 4mm;
+    border: 0.3mm solid var(--black-border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6pt;
+    transition: all 0.1s;
+  }
+  .check-box.checked-pos { background: var(--lime); border-color: var(--lime); color: var(--black); }
+  .check-box.checked-neg { background: var(--red); border-color: var(--red); color: var(--white); }
+  .signal-free {
+    margin-top: 2mm;
+    height: 5mm;
+    border-bottom: 0.3mm solid var(--black-border);
+    font-size: 6.5pt;
+    color: var(--text-muted);
+    font-style: italic;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 0.5mm;
+  }
+
+  /* SCORE GLOBAL */
+  .score-global-block {
+    border: 0.3mm solid var(--black-border);
+    padding: 3.5mm 4mm;
+    margin-bottom: 4mm;
+    display: flex;
+    align-items: center;
+    gap: 6mm;
+    background: var(--black-card);
+  }
+  .score-global-label {
+    font-size: 6pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .score-global-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28pt;
+    color: var(--white);
+    line-height: 1;
+    min-width: 25mm;
+  }
+  .score-global-num span { font-size: 12pt; color: var(--text-muted); }
+  .score-bar-wrap { flex: 1; }
+  .score-bar-track { height: 1.5mm; background: var(--black-border); margin-bottom: 1.5mm; }
+  .score-bar-fill { height: 1.5mm; background: var(--lime); transition: width 0.4s ease; }
+  .score-bar-labels { display: flex; justify-content: space-between; font-size: 5.5pt; color: var(--text-muted); }
+  .score-seuil {
+    font-size: 6pt;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-align: right;
+    padding-left: 4mm;
+  }
+  .score-seuil strong { color: var(--lime); display: block; font-size: 8pt; font-family: 'Playfair Display', serif; }
+
+  /* DECISION */
+  .decision-block {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4mm;
+    align-items: start;
+  }
+  .decision-choices { display: flex; flex-direction: column; gap: 2mm; }
+  .decision-btn {
+    display: flex;
+    align-items: center;
+    gap: 2.5mm;
+    cursor: pointer;
+    user-select: none;
+  }
+  .decision-dot {
+    width: 5mm;
+    height: 5mm;
+    border-radius: 50%;
+    border: 0.3mm solid var(--black-border);
+    flex-shrink: 0;
+    transition: all 0.1s;
+  }
+  .decision-dot.sel-oui { background: var(--lime); border-color: var(--lime); }
+  .decision-dot.sel-non { background: var(--red); border-color: var(--red); }
+  .decision-dot.sel-revoir { background: var(--gray-dot); border-color: var(--gray-dot); }
+  .decision-text { font-size: 7.5pt; color: var(--gray); font-weight: 400; }
+  .decision-comment {
+    border: 0.3mm solid var(--black-border);
+    padding: 2.5mm;
+    background: var(--black-card);
+  }
+  .decision-comment-label {
+    font-size: 5.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2mm;
+    font-weight: 500;
+  }
+  .comment-lines { display: flex; flex-direction: column; gap: 3mm; }
+  .comment-line { height: 0.3mm; background: var(--black-border); }
+
+  /* FOOTER */
+  .page-footer {
+    position: absolute;
+    bottom: 6mm;
+    left: 12mm;
+    right: 12mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 2.5mm;
+    border-top: 0.3mm solid var(--black-border);
+  }
+  .footer-left { font-size: 5.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+  .footer-logo-svg { height: 4.5mm; width: auto; }
+
+  /* PRINT */
+  @media print {
+    html, body { background: var(--black); margin: 0; }
+    .screen-wrap { display: none; }
+    .page { margin: 0; box-shadow: none; }
+    @page { size: A4; margin: 0; }
+    .score-cell, .check-box, .decision-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media screen {
+    .page { box-shadow: 0 8px 40px rgba(0,0,0,0.6); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN NAV -->
+<div class="screen-wrap">
+  <div class="screen-header">
+    <h1 class="screen-title">Scorecard <em>recrutement.</em></h1>
+    <button class="print-btn" onclick="window.print()">Imprimer / PDF →</button>
+  </div>
+</div>
+
+<!-- PAGE A4 -->
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <p class="page-eyebrow">La Clef des Hauts de France · Recrutement agent</p>
+      <h1 class="page-title-main">Scorecard <em>candidat.</em></h1>
+    </div>
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1500 899.99999" class="logo-svg-header" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="scb3b"><path d="M 1164.957031 304.730469 L 1435.5 304.730469 L 1435.5 575.269531 L 1164.957031 575.269531 Z" clip-rule="nonzero"/></clipPath><clipPath id="s52fb"><path d="M 1300.230469 304.730469 C 1225.519531 304.730469 1164.957031 365.292969 1164.957031 440 C 1164.957031 514.707031 1225.519531 575.269531 1300.230469 575.269531 C 1374.9375 575.269531 1435.5 514.707031 1435.5 440 C 1435.5 365.292969 1374.9375 304.730469 1300.230469 304.730469 Z" clip-rule="nonzero"/></clipPath><clipPath id="s0f6e"><rect x="0" width="272" y="0" height="272"/></clipPath><clipPath id="sbbd0"><path d="M 0.957031 0.730469 L 271.5 0.730469 L 271.5 271.269531 L 0.957031 271.269531 Z" clip-rule="nonzero"/></clipPath><clipPath id="s788b"><path d="M 136.230469 0.730469 C 61.519531 0.730469 0.957031 61.292969 0.957031 136 C 0.957031 210.707031 61.519531 271.269531 136.230469 271.269531 C 210.9375 271.269531 271.5 210.707031 271.5 136 C 271.5 61.292969 210.9375 0.730469 136.230469 0.730469 Z" clip-rule="nonzero"/></clipPath><clipPath id="s4277"><path d="M 0.398438 0.078125 L 1130 0.078125 L 1130 867.921875 L 0.398438 867.921875 Z" clip-rule="nonzero"/></clipPath><clipPath id="scf34"><rect x="0" width="1130" y="0" height="868"/></clipPath><clipPath id="sf8a2"><rect x="0" width="1436" y="0" height="868"/></clipPath></defs><g transform="matrix(1,0,0,1,32,10)"><g clip-path="url(#sf8a2)"><g clip-path="url(#scb3b)"><g clip-path="url(#s52fb)"><g transform="matrix(1,0,0,1,1164,304)"><g clip-path="url(#s0f6e)"><g clip-path="url(#sbbd0)"><g clip-path="url(#s788b)"><path fill="#a6a6a6" d="M 0.957031 0.730469 L 271.5 0.730469 L 271.5 271.269531 L 0.957031 271.269531 Z" fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g><g clip-path="url(#s4277)"><g transform="matrix(1,0,0,1,0,0)"><g clip-path="url(#scf34)"><g fill="#ffffff" fill-opacity="1"><g transform="translate(2.171802,642.062354)"><path d="M 253.4375 9.546875 L 52.078125 -466.078125 L 52.078125 0 L 43.390625 0 L 43.390625 -486.03125 L 186.609375 -486.03125 L 327.203125 -179.65625 L 455.65625 -486.03125 L 586.71875 -486.03125 L 586.71875 0 L 455.65625 0 L 455.65625 -464.34375 Z"/></g></g><g fill="#ffffff" fill-opacity="1"><g transform="translate(632.24249,642.062354)"><path d="M 43.390625 0 L 43.390625 -486.03125 L 174.453125 -486.03125 L 174.453125 -8.671875 L 235.203125 -8.671875 C 268.765625 -8.671875 300.585938 -15.46875 330.671875 -29.0625 C 360.765625 -42.664062 385.644531 -61.328125 405.3125 -85.046875 C 424.988281 -108.773438 435.695312 -135.679688 437.4375 -165.765625 L 446.109375 -165.765625 L 431.359375 0 Z"/></g></g></g></g></g></g></g></svg>
+  </div>
+
+  <!-- CANDIDAT -->
+  <div class="candidat-block">
+    <div class="candidat-field">
+      <div class="field-label">Nom du candidat</div>
+      <div class="field-input"></div>
+    </div>
+    <div class="candidat-field">
+      <div class="field-label">Date de l'entretien</div>
+      <div class="field-input"></div>
+    </div>
+    <div class="candidat-field">
+      <div class="field-label">Expérience immobilier</div>
+      <div class="field-input"></div>
+    </div>
+    <div class="candidat-field">
+      <div class="field-label">Évaluateur</div>
+      <div class="field-input"></div>
+    </div>
+  </div>
+
+  <!-- CRITERES -->
+  <p class="sec-label">Grille d'évaluation — notation de 1 à 5</p>
+  <table class="criteres-table">
+    <thead>
+      <tr>
+        <th style="width:38%">Critère</th>
+        <th class="center" style="width:8%">Poids</th>
+        <th class="center" style="width:36%">Note  <span style="font-weight:300;letter-spacing:0;">(1 = insuffisant · 5 = excellent)</span></th>
+        <th class="center" style="width:18%">Score pondéré</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- PROFIL & POSTURE -->
+      <tr><td colspan="4" style="padding:1.5mm 2.5mm;background:#0d0d0d;">
+        <span style="font-size:5.5pt;letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);font-weight:600;">01 · Profil &amp; posture</span>
+      </td></tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Dans l'action — orienté terrain</div>
+          <div class="crit-desc">Incapacité à rester spectateur. Initiative naturelle, pas besoin de pousser.</div>
+          <div class="crit-question">→ "Tu te décrirais plutôt comme quelqu'un de terrain ou de réflexion ?"</div>
+        </td>
+        <td class="crit-poids">×3</td>
+        <td><div class="score-cells" data-id="c1" data-poids="3">
+          <div class="score-cell" onclick="setScore('c1',1,3)">1</div>
+          <div class="score-cell" onclick="setScore('c1',2,3)">2</div>
+          <div class="score-cell" onclick="setScore('c1',3,3)">3</div>
+          <div class="score-cell" onclick="setScore('c1',4,3)">4</div>
+          <div class="score-cell" onclick="setScore('c1',5,3)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c1">—</span><span style="font-size:6pt;color:var(--text-muted);">/15</span></td>
+      </tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Performant — résultat avant tout</div>
+          <div class="crit-desc">Se reconnaît dans Adrien. Driven par la performance, pas par le confort.</div>
+          <div class="crit-question">→ "Comment tu mesures ta propre réussite ?"</div>
+        </td>
+        <td class="crit-poids">×3</td>
+        <td><div class="score-cells" data-id="c2" data-poids="3">
+          <div class="score-cell" onclick="setScore('c2',1,3)">1</div>
+          <div class="score-cell" onclick="setScore('c2',2,3)">2</div>
+          <div class="score-cell" onclick="setScore('c2',3,3)">3</div>
+          <div class="score-cell" onclick="setScore('c2',4,3)">4</div>
+          <div class="score-cell" onclick="setScore('c2',5,3)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c2">—</span><span style="font-size:6pt;color:var(--text-muted);">/15</span></td>
+      </tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Tenace — ne baisse pas les bras</div>
+          <div class="crit-desc">Résilience face aux refus, aux transactions qui tombent, aux périodes creuses.</div>
+          <div class="crit-question">→ "Comment tu réagis quand ça ne marche pas ?"</div>
+        </td>
+        <td class="crit-poids">×3</td>
+        <td><div class="score-cells" data-id="c3" data-poids="3">
+          <div class="score-cell" onclick="setScore('c3',1,3)">1</div>
+          <div class="score-cell" onclick="setScore('c3',2,3)">2</div>
+          <div class="score-cell" onclick="setScore('c3',3,3)">3</div>
+          <div class="score-cell" onclick="setScore('c3',4,3)">4</div>
+          <div class="score-cell" onclick="setScore('c3',5,3)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c3">—</span><span style="font-size:6pt;color:var(--text-muted);">/15</span></td>
+      </tr>
+
+      <!-- COMPETENCES -->
+      <tr><td colspan="4" style="padding:1.5mm 2.5mm;background:#0d0d0d;">
+        <span style="font-size:5.5pt;letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);font-weight:600;">02 · Compétences &amp; expérience</span>
+      </td></tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Aisance digitale — 100% à l'aise avec l'outil informatique</div>
+          <div class="crit-desc">Critère non-négociable. Maîtrise des outils sans assistance.</div>
+          <div class="crit-question">→ "Tu es à l'aise avec les outils numériques ?"</div>
+        </td>
+        <td class="crit-poids">×2</td>
+        <td><div class="score-cells" data-id="c4" data-poids="2">
+          <div class="score-cell" onclick="setScore('c4',1,2)">1</div>
+          <div class="score-cell" onclick="setScore('c4',2,2)">2</div>
+          <div class="score-cell" onclick="setScore('c4',3,2)">3</div>
+          <div class="score-cell" onclick="setScore('c4',4,2)">4</div>
+          <div class="score-cell" onclick="setScore('c4',5,2)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c4">—</span><span style="font-size:6pt;color:var(--text-muted);">/10</span></td>
+      </tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Prospection active &amp; prise de mandat</div>
+          <div class="crit-desc">Capacité à générer son propre pipeline sans attendre les leads.</div>
+          <div class="crit-question">→ "Comment tu vois la prospection ?"</div>
+        </td>
+        <td class="crit-poids">×2</td>
+        <td><div class="score-cells" data-id="c5" data-poids="2">
+          <div class="score-cell" onclick="setScore('c5',1,2)">1</div>
+          <div class="score-cell" onclick="setScore('c5',2,2)">2</div>
+          <div class="score-cell" onclick="setScore('c5',3,2)">3</div>
+          <div class="score-cell" onclick="setScore('c5',4,2)">4</div>
+          <div class="score-cell" onclick="setScore('c5',5,2)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c5">—</span><span style="font-size:6pt;color:var(--text-muted);">/10</span></td>
+      </tr>
+
+      <!-- MOTIVATION -->
+      <tr><td colspan="4" style="padding:1.5mm 2.5mm;background:#0d0d0d;">
+        <span style="font-size:5.5pt;letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);font-weight:600;">03 · Motivation &amp; ambition</span>
+      </td></tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Motivation financière — driver principal</div>
+          <div class="crit-desc">L'argent comme carburant. Objectifs chiffrés clairs : 8 mandats/3 mois, 50k€/6 mois, 100k€/an.</div>
+          <div class="crit-question">→ "Tu as des objectifs financiers ? Si oui, lesquels ?"</div>
+        </td>
+        <td class="crit-poids">×3</td>
+        <td><div class="score-cells" data-id="c6" data-poids="3">
+          <div class="score-cell" onclick="setScore('c6',1,3)">1</div>
+          <div class="score-cell" onclick="setScore('c6',2,3)">2</div>
+          <div class="score-cell" onclick="setScore('c6',3,3)">3</div>
+          <div class="score-cell" onclick="setScore('c6',4,3)">4</div>
+          <div class="score-cell" onclick="setScore('c6',5,3)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c6">—</span><span style="font-size:6pt;color:var(--text-muted);">/15</span></td>
+      </tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Passion du métier — ce n'est pas juste un job</div>
+          <div class="crit-desc">L'immobilier comme choix, pas comme solution. Curiosité, intérêt sincère.</div>
+          <div class="crit-question">→ "Pourquoi l'immobilier ?"</div>
+        </td>
+        <td class="crit-poids">×2</td>
+        <td><div class="score-cells" data-id="c7" data-poids="2">
+          <div class="score-cell" onclick="setScore('c7',1,2)">1</div>
+          <div class="score-cell" onclick="setScore('c7',2,2)">2</div>
+          <div class="score-cell" onclick="setScore('c7',3,2)">3</div>
+          <div class="score-cell" onclick="setScore('c7',4,2)">4</div>
+          <div class="score-cell" onclick="setScore('c7',5,2)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c7">—</span><span style="font-size:6pt;color:var(--text-muted);">/10</span></td>
+      </tr>
+
+      <!-- CULTURE -->
+      <tr><td colspan="4" style="padding:1.5mm 2.5mm;background:#0d0d0d;">
+        <span style="font-size:5.5pt;letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);font-weight:600;">04 · Alignement culture La Clef</span>
+      </td></tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Identification à la marque — indispensable</div>
+          <div class="crit-desc">Comprend et incarne l'image La Clef. Agence nouvelle génération, moderne, ambitieuse.</div>
+          <div class="crit-question">→ "Qu'est-ce que tu sais de nous ?"</div>
+        </td>
+        <td class="crit-poids">×2</td>
+        <td><div class="score-cells" data-id="c8" data-poids="2">
+          <div class="score-cell" onclick="setScore('c8',1,2)">1</div>
+          <div class="score-cell" onclick="setScore('c8',2,2)">2</div>
+          <div class="score-cell" onclick="setScore('c8',3,2)">3</div>
+          <div class="score-cell" onclick="setScore('c8',4,2)">4</div>
+          <div class="score-cell" onclick="setScore('c8',5,2)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c8">—</span><span style="font-size:6pt;color:var(--text-muted);">/10</span></td>
+      </tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Rigueur sans rigidité — performance avant procédures</div>
+          <div class="crit-desc">Ne s'accroche pas aux horaires ou au cadre formel. Ce qui compte : le résultat.</div>
+          <div class="crit-question">→ "Tu fonctionnes mieux avec un cadre défini ou en totale liberté ?"</div>
+        </td>
+        <td class="crit-poids">×2</td>
+        <td><div class="score-cells" data-id="c9" data-poids="2">
+          <div class="score-cell" onclick="setScore('c9',1,2)">1</div>
+          <div class="score-cell" onclick="setScore('c9',2,2)">2</div>
+          <div class="score-cell" onclick="setScore('c9',3,2)">3</div>
+          <div class="score-cell" onclick="setScore('c9',4,2)">4</div>
+          <div class="score-cell" onclick="setScore('c9',5,2)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c9">—</span><span style="font-size:6pt;color:var(--text-muted);">/10</span></td>
+      </tr>
+
+      <!-- INTEGRATION -->
+      <tr><td colspan="4" style="padding:1.5mm 2.5mm;background:#0d0d0d;">
+        <span style="font-size:5.5pt;letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);font-weight:600;">05 · Intégration &amp; autonomie</span>
+      </td></tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Adaptation aux méthodes La Clef — non-négociable</div>
+          <div class="crit-desc">Accepte d'adopter les process de l'agence. Pas de résistance au cadre existant.</div>
+          <div class="crit-question">→ "Comment tu envisages de t'adapter à une nouvelle façon de travailler ?"</div>
+        </td>
+        <td class="crit-poids">×2</td>
+        <td><div class="score-cells" data-id="c10" data-poids="2">
+          <div class="score-cell" onclick="setScore('c10',1,2)">1</div>
+          <div class="score-cell" onclick="setScore('c10',2,2)">2</div>
+          <div class="score-cell" onclick="setScore('c10',3,2)">3</div>
+          <div class="score-cell" onclick="setScore('c10',4,2)">4</div>
+          <div class="score-cell" onclick="setScore('c10',5,2)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c10">—</span><span style="font-size:6pt;color:var(--text-muted);">/10</span></td>
+      </tr>
+
+      <tr>
+        <td>
+          <div class="crit-name">Intuition Adrien — gut feeling positif</div>
+          <div class="crit-desc">Faire confiance à son instinct. Adrien ne dit pas non quand il devrait.</div>
+          <div class="crit-question">→ À évaluer en fin d'entretien — ressenti global, pas de question associée.</div>
+        </td>
+        <td class="crit-poids">×2</td>
+        <td><div class="score-cells" data-id="c11" data-poids="2">
+          <div class="score-cell" onclick="setScore('c11',1,2)">1</div>
+          <div class="score-cell" onclick="setScore('c11',2,2)">2</div>
+          <div class="score-cell" onclick="setScore('c11',3,2)">3</div>
+          <div class="score-cell" onclick="setScore('c11',4,2)">4</div>
+          <div class="score-cell" onclick="setScore('c11',5,2)">5</div>
+        </div></td>
+        <td class="score-total-cell"><span class="score-total-val" id="t-c11">—</span><span style="font-size:6pt;color:var(--text-muted);">/10</span></td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <!-- SIGNAUX -->
+  <div class="two-col">
+    <div class="signal-block">
+      <p class="signal-title signal-pos">✓ Signaux positifs</p>
+      <div class="signal-checks">
+        <div class="signal-check" onclick="toggleCheck(this,'pos')">
+          <div class="check-box">✓</div>
+          <span>Parle de ses résultats chiffrés spontanément</span>
+        </div>
+        <div class="signal-check" onclick="toggleCheck(this,'pos')">
+          <div class="check-box">✓</div>
+          <span>Pose des questions sur les objectifs et le CA</span>
+        </div>
+        <div class="signal-check" onclick="toggleCheck(this,'pos')">
+          <div class="check-box">✓</div>
+          <span>Exprime une vraie passion pour le terrain</span>
+        </div>
+        <div class="signal-check" onclick="toggleCheck(this,'pos')">
+          <div class="check-box">✓</div>
+          <span>Montre de l'enthousiasme pour la marque La Clef</span>
+        </div>
+        <div class="signal-check" onclick="toggleCheck(this,'pos')">
+          <div class="check-box">✓</div>
+          <span>A une histoire de résilience crédible</span>
+        </div>
+      </div>
+      <div class="signal-free">Autre :</div>
+    </div>
+
+    <div class="signal-block">
+      <p class="signal-title signal-neg">✕ Drapeaux rouges</p>
+      <div class="signal-checks">
+        <div class="signal-check" onclick="toggleCheck(this,'neg')">
+          <div class="check-box">✕</div>
+          <span>Pas de passion, discours générique</span>
+        </div>
+        <div class="signal-check" onclick="toggleCheck(this,'neg')">
+          <div class="check-box">✕</div>
+          <span>Trop focalisé sur les horaires / le cadre</span>
+        </div>
+        <div class="signal-check" onclick="toggleCheck(this,'neg')">
+          <div class="check-box">✕</div>
+          <span>Évoque ses raisons de quitter sans parler de résultats</span>
+        </div>
+        <div class="signal-check" onclick="toggleCheck(this,'neg')">
+          <div class="check-box">✕</div>
+          <span>Manque d'aisance digitale évidente</span>
+        </div>
+        <div class="signal-check" onclick="toggleCheck(this,'neg')">
+          <div class="check-box">✕</div>
+          <span>Résistance implicite aux méthodes de l'agence</span>
+        </div>
+      </div>
+      <div class="signal-free">Autre :</div>
+    </div>
+  </div>
+
+  <!-- SCORE GLOBAL -->
+  <p class="sec-label">Score global</p>
+  <div class="score-global-block">
+    <div>
+      <div class="score-global-label">Total pondéré</div>
+      <div class="score-global-num" id="score-global">—<span>/120</span></div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-bar-track"><div class="score-bar-fill" id="score-bar" style="width:0%"></div></div>
+      <div class="score-bar-labels">
+        <span>0</span>
+        <span style="color:var(--red);">Seuil · 72/120</span>
+        <span>120</span>
+      </div>
+    </div>
+    <div class="score-seuil">
+      <strong id="score-verdict">—</strong>
+      Seuil de validation : 72/120
+    </div>
+  </div>
+
+  <!-- DECISION -->
+  <p class="sec-label">Décision</p>
+  <div class="decision-block">
+    <div class="decision-choices">
+      <div class="decision-btn" onclick="setDecision('oui')">
+        <div class="decision-dot" id="d-oui"></div>
+        <span class="decision-text">Oui — on va plus loin</span>
+      </div>
+      <div class="decision-btn" onclick="setDecision('non')">
+        <div class="decision-dot" id="d-non"></div>
+        <span class="decision-text">Non — ne correspond pas</span>
+      </div>
+      <div class="decision-btn" onclick="setDecision('revoir')">
+        <div class="decision-dot" id="d-revoir"></div>
+        <span class="decision-text">À revoir — second entretien</span>
+      </div>
+    </div>
+    <div class="decision-comment">
+      <div class="decision-comment-label">Commentaire libre — Adrien</div>
+      <div class="comment-lines">
+        <div class="comment-line"></div>
+        <div class="comment-line"></div>
+        <div class="comment-line"></div>
+        <div class="comment-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="page-footer">
+    <span class="footer-left">La Clef des Hauts de France · Scorecard recrutement · Confidentiel</span>
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1500 899.99999" class="footer-logo-svg" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="fcb3b2"><path d="M 1164.957031 304.730469 L 1435.5 304.730469 L 1435.5 575.269531 L 1164.957031 575.269531 Z" clip-rule="nonzero"/></clipPath><clipPath id="f52fb2"><path d="M 1300.230469 304.730469 C 1225.519531 304.730469 1164.957031 365.292969 1164.957031 440 C 1164.957031 514.707031 1225.519531 575.269531 1300.230469 575.269531 C 1374.9375 575.269531 1435.5 514.707031 1435.5 440 C 1435.5 365.292969 1374.9375 304.730469 1300.230469 304.730469 Z" clip-rule="nonzero"/></clipPath><clipPath id="f0f6e2"><rect x="0" width="272" y="0" height="272"/></clipPath><clipPath id="fbbd02"><path d="M 0.957031 0.730469 L 271.5 0.730469 L 271.5 271.269531 L 0.957031 271.269531 Z" clip-rule="nonzero"/></clipPath><clipPath id="f788b2"><path d="M 136.230469 0.730469 C 61.519531 0.730469 0.957031 61.292969 0.957031 136 C 0.957031 210.707031 61.519531 271.269531 136.230469 271.269531 C 210.9375 271.269531 271.5 210.707031 271.5 136 C 271.5 61.292969 210.9375 0.730469 136.230469 0.730469 Z" clip-rule="nonzero"/></clipPath><clipPath id="f42772"><path d="M 0.398438 0.078125 L 1130 0.078125 L 1130 867.921875 L 0.398438 867.921875 Z" clip-rule="nonzero"/></clipPath><clipPath id="fcf342"><rect x="0" width="1130" y="0" height="868"/></clipPath><clipPath id="ff8a22"><rect x="0" width="1436" y="0" height="868"/></clipPath></defs><g transform="matrix(1,0,0,1,32,10)"><g clip-path="url(#ff8a22)"><g clip-path="url(#fcb3b2)"><g clip-path="url(#f52fb2)"><g transform="matrix(1,0,0,1,1164,304)"><g clip-path="url(#f0f6e2)"><g clip-path="url(#fbbd02)"><g clip-path="url(#f788b2)"><path fill="#444" d="M 0.957031 0.730469 L 271.5 0.730469 L 271.5 271.269531 L 0.957031 271.269531 Z" fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g><g clip-path="url(#f42772)"><g transform="matrix(1,0,0,1,0,0)"><g clip-path="url(#fcf342)"><g fill="#505050" fill-opacity="1"><g transform="translate(2.171802,642.062354)"><path d="M 253.4375 9.546875 L 52.078125 -466.078125 L 52.078125 0 L 43.390625 0 L 43.390625 -486.03125 L 186.609375 -486.03125 L 327.203125 -179.65625 L 455.65625 -486.03125 L 586.71875 -486.03125 L 586.71875 0 L 455.65625 0 L 455.65625 -464.34375 Z"/></g></g><g fill="#505050" fill-opacity="1"><g transform="translate(632.24249,642.062354)"><path d="M 43.390625 0 L 43.390625 -486.03125 L 174.453125 -486.03125 L 174.453125 -8.671875 L 235.203125 -8.671875 C 268.765625 -8.671875 300.585938 -15.46875 330.671875 -29.0625 C 360.765625 -42.664062 385.644531 -61.328125 405.3125 -85.046875 C 424.988281 -108.773438 435.695312 -135.679688 437.4375 -165.765625 L 446.109375 -165.765625 L 431.359375 0 Z"/></g></g></g></g></g></g></g></svg>
+  </div>
+
+</div>
+
+<script>
+const scores = {};
+
+function setScore(id, val, poids) {
+  scores[id] = { val, poids };
+  const cells = document.querySelectorAll(`.score-cells[data-id="${id}"] .score-cell`);
+  cells.forEach((c, i) => {
+    c.classList.toggle('active', i + 1 === val);
+  });
+  document.getElementById('t-' + id).textContent = val * poids;
+  updateGlobal();
+}
+
+function updateGlobal() {
+  const maxScore = 120;
+  let total = 0;
+  let filled = 0;
+  for (const key in scores) {
+    total += scores[key].val * scores[key].poids;
+    filled++;
+  }
+  if (filled === 0) return;
+  document.getElementById('score-global').innerHTML = `${total}<span>/120</span>`;
+  const pct = (total / maxScore) * 100;
+  document.getElementById('score-bar').style.width = pct + '%';
+  document.getElementById('score-bar').style.background = total >= 72 ? 'var(--lime)' : 'var(--red)';
+  const verdict = document.getElementById('score-verdict');
+  if (total >= 96) { verdict.textContent = 'Excellent'; verdict.style.color = 'var(--lime)'; }
+  else if (total >= 72) { verdict.textContent = 'Validé'; verdict.style.color = 'var(--lime)'; }
+  else if (total >= 48) { verdict.textContent = 'Insuffisant'; verdict.style.color = '#e0a020'; }
+  else { verdict.textContent = 'Éliminatoire'; verdict.style.color = 'var(--red)'; }
+}
+
+function toggleCheck(el, type) {
+  const box = el.querySelector('.check-box');
+  const cls = type === 'pos' ? 'checked-pos' : 'checked-neg';
+  box.classList.toggle(cls);
+}
+
+function setDecision(val) {
+  ['oui','non','revoir'].forEach(v => {
+    const d = document.getElementById('d-' + v);
+    d.className = 'decision-dot';
+    if (v === val) d.classList.add('sel-' + v);
+  });
+}
+</script>
+</body>
+</html>
